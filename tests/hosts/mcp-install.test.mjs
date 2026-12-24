@@ -19,13 +19,7 @@ import { apply as applyDshPlugin } from '../../dsh/index.mjs';
 import { FAKE_FILES, MCP_SERVER } from '../helpers/paths.mjs';
 import { rmTree } from '../helpers/windows.mjs';
 
-const {
-  agy: FAKE_AGY,
-  codex: FAKE_CODEX,
-  claude: FAKE_CLAUDE,
-  dsh: FAKE_DSH,
-  grok: FAKE_GROK,
-} = FAKE_FILES;
+const TARGET_IDS = ['agy', 'codex', 'claude', 'dsh', 'grok', 'kimi'];
 
 function openMcpSession(serverPath, env = process.env) {
   const child = spawn(process.execPath, [serverPath], { env, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -129,7 +123,7 @@ const SHARED_TARGET_REFS = [
 ];
 
 function assertReferenceExclusive(skillsRoot, prefix, relPath, ownerId, patterns, rejectRe) {
-  for (const id of ['agy', 'codex', 'claude', 'dsh', 'grok']) {
+  for (const id of TARGET_IDS) {
     const refPath = path.join(skillsRoot, `${prefix}${id}`, 'references', relPath);
     assert.equal(fs.existsSync(refPath), id === ownerId);
   }
@@ -152,7 +146,7 @@ function assertSharedReferences(skillsRoot, prefix, drawPatterns) {
 
 function assertRenderedCodexSkills(codexPkgRoot) {
   const skillsRoot = path.join(codexPkgRoot, 'skills');
-  for (const id of ['agy', 'codex', 'claude', 'dsh', 'grok']) {
+  for (const id of TARGET_IDS) {
     assertVerbatimSkillContract(fs.readFileSync(path.join(skillsRoot, id, 'SKILL.md'), 'utf8'), id);
   }
   const agySkill = fs.readFileSync(path.join(skillsRoot, 'agy', 'SKILL.md'), 'utf8');
@@ -171,6 +165,11 @@ function assertAgyReferences(agyPluginDir, platform = process.platform) {
   for (const [id, { values }] of Object.entries(TARGET_EFFORTS)) {
     const content = fs.readFileSync(path.join(skillsRoot, `cospan-${id}`, 'SKILL.md'), 'utf8');
     assertSkillEffortQualifier(content, id);
+    if (id === 'kimi') {
+      assert.match(content, /send --to kimi --readonly/);
+      assert.doesNotMatch(content, /--effort </);
+      continue;
+    }
     assert.ok(
       content.includes(`--effort <${values.join('|')}>`),
       `cospan-${id} skill must advertise --effort <${values.join('|')}>`
@@ -187,7 +186,7 @@ function assertAgyReferences(agyPluginDir, platform = process.platform) {
     /Explicit opt-in only/,
   ]);
   const agyFlow = fs.readFileSync(path.join(skillsRoot, 'cospan-flow', 'SKILL.md'), 'utf8');
-  assert.match(agyFlow, /Orchestrate `agy`, `codex`, `claude`, `dsh`, and `grok`/);
+  assert.match(agyFlow, /Orchestrate `agy`, `codex`, `claude`, `dsh`, `grok`, and `kimi`/);
   assert.match(agyFlow, /`grok\//);
   const agyDraw = fs.readFileSync(path.join(skillsRoot, 'cospan-codex/references/draw.md'), 'utf8');
   if (platform === 'win32') {
@@ -270,25 +269,14 @@ async function assertMarketplaceMcpLaunch(marketPluginRoot, marketServer, cfgDir
 test('host installer mounts all detected targets and adheres to host schemas', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cospan-install-'));
   try {
-    const mkTarget = (id, binary, version) => ({
-      id,
-      installed: true,
-      binary,
-      version,
-      phase: 1,
-      driverReady: true,
-    });
-    const discovered = {
-      agy: mkTarget('agy', FAKE_AGY, '1.5.5-fake'),
-      codex: mkTarget('codex', FAKE_CODEX, '0.167.2-fake'),
-      claude: mkTarget('claude', FAKE_CLAUDE, '2.1.322-fake'),
-      dsh: mkTarget('dsh', FAKE_DSH, '0.2.2-rc.1-fake'),
-      grok: mkTarget('grok', FAKE_GROK, '1.0.93-fake'),
-    };
+    const info = { installed: true, version: '1.0.0-fake', phase: 1, driverReady: true };
+    const discovered = Object.fromEntries(
+      TARGET_IDS.map((id) => [id, { ...info, id, binary: FAKE_FILES[id] }])
+    );
 
     const agyPluginsRoot = path.join(tmp, 'agy-plugins');
     const agyRes = installForAgyHost({ discovered, pluginsRoot: agyPluginsRoot });
-    const targets = ['agy', 'codex', 'claude', 'dsh', 'grok'];
+    const targets = TARGET_IDS;
     assert.deepEqual(agyRes.skills, [
       ...targets.map((t) => `cospan-${t}`),
       'cospan-flow',
@@ -343,6 +331,10 @@ test('host installer mounts all detected targets and adheres to host schemas', a
     );
     assert.match(codexPlugin.description, /\$cospan:flow/);
     assert.match(codexPlugin.description, /\$cospan:grok/);
+    assert.match(codexPlugin.description, /\$cospan:kimi/);
+    const kimiSkill = fs.readFileSync(path.join(codexPkgRoot, 'skills/kimi/SKILL.md'), 'utf8');
+    assert.match(kimiSkill, /readonly: true/);
+    assert.doesNotMatch(kimiSkill, /readonly: false|k3\.2-flash/);
     assertRenderedCodexSkills(codexPkgRoot);
 
     const mcpJson = JSON.parse(fs.readFileSync(path.join(codexPkgRoot, '.mcp.json'), 'utf8'));
@@ -502,7 +494,7 @@ function assertMcpEffortContract(effortProp) {
   );
   for (const [id, { values, qualifier }] of Object.entries(TARGET_EFFORTS)) {
     const note = qualifier ? ` (${qualifier.replaceAll('`', '')})` : '';
-    const segment = `${id}: ${values.join('|')}${note}`;
+    const segment = `${id}: ${values.join('|') || 'inherit only'}${note}`;
     assert.ok(
       effortProp.description.includes(segment),
       `MCP effort description must include "${segment}"`
@@ -516,8 +508,9 @@ test('stdio MCP server handles initialize, tools/list, cospan_send, and cospan_w
 
   const mcp = openMcpSession(MCP_SERVER, {
     ...process.env,
-    AGY_BIN: FAKE_AGY,
-    CODEX_BIN: FAKE_CODEX,
+    AGY_BIN: FAKE_FILES.agy,
+    CODEX_BIN: FAKE_FILES.codex,
+    KIMI_BIN: FAKE_FILES.kimi,
     COSPAN_HOME: `${repo}-cfg`,
     COSPAN_CONFIG_DIR: `${repo}-cfg`,
     COSPAN_CALLER_HOST: '',
@@ -540,6 +533,7 @@ test('stdio MCP server handles initialize, tools/list, cospan_send, and cospan_w
       const tool = list.result.tools.find((t) => t.name === toolName);
       assert.ok(tool, `missing MCP tool ${toolName}`);
       assertMcpEffortContract(tool.inputSchema.properties.effort);
+      assert.ok(tool.inputSchema.properties.to.enum.includes('kimi'));
     }
     const waitTool = list.result.tools.find((t) => t.name === 'cospan_wait');
     assert.ok(waitTool);
@@ -548,6 +542,11 @@ test('stdio MCP server handles initialize, tools/list, cospan_send, and cospan_w
     const flowTool = list.result.tools.find((t) => t.name === 'cospan_flow');
     assert.ok(flowTool);
     assert.match(flowTool.description, /\.cospan\/flows\/<name>\/flow\.mjs/);
+
+    const args = { cwd: repo, to: 'kimi', prompt: '只读审阅' };
+    const ask = await rpc('tools/call', { name: 'cospan_ask', arguments: args });
+    assert.equal(ask.result.isError, false, JSON.stringify(ask));
+    assert.match(ask.result.content[0].text, /只读审阅/);
 
     const sendCall = await rpc('tools/call', {
       name: 'cospan_send',

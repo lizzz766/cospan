@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { getDriver } from '../runtime/drivers/index.mjs';
+import { checkLaunchAccess } from '../runtime/drivers/contract-check.mjs';
 import { buildSpawnCommand, resolveTargetBinary } from '../runtime/targets/registry.mjs';
 import { buildTargetEnv } from '../runtime/targets/spawn-env.mjs';
 import {
@@ -49,7 +50,7 @@ function maybeEmitUpdateNotice(config) {
 }
 
 export async function cmdSend(opts) {
-  if (!opts.to) die('`send` requires `--to <agy|codex|claude|dsh|grok>`');
+  if (!opts.to) die('`send` requires `--to <agy|codex|claude|dsh|grok|kimi>`');
   validatePermissionsFlags(opts);
   validateWaitFlags(opts);
   const prompt = readTaskPrompt(opts);
@@ -304,7 +305,7 @@ async function executeForegroundAsk(driver, binary, inv, options) {
 }
 
 export async function cmdAsk(opts) {
-  if (!opts.to) die('`ask` requires `--to <agy|codex|claude|dsh|grok>`');
+  if (!opts.to) die('`ask` requires `--to <agy|codex|claude|dsh|grok|kimi>`');
   validatePermissionsFlags(opts);
   const driver = getDriver(opts.to);
   const binary = resolveTargetBinary(driver.id);
@@ -332,6 +333,7 @@ export async function cmdAsk(opts) {
     effort: opts.effort,
     config,
   });
+  checkLaunchAccess(driver, binary, { kind: 'ask', readonly: true, permissions });
   const inv = driver.buildInvocation({
     kind: 'ask',
     prompt,

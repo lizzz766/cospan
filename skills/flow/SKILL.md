@@ -17,6 +17,8 @@ Use `cospan flow continue <flow-id> [--prompt "<decision>"] [--extra-rounds <n>]
 
 ## Four Orthogonal Primitives (`import { agent, synthesize, orchestrate, refine } from 'cospan/flow'`)
 
+Use `agent('kimi', { readonly: true })` for Kimi Code review. Omit effort. Kimi does not support writable or restricted turns.
+
 Mapped directly to Anthropic's effective agent workflow patterns:
 
 1. **`agent('<harness>/<model-id>', options)` (Chaining / Routing / Parallelism)**: Stateless preset using globally unique `<harness>/<exact-model-id>` (e.g. `codex/gpt-6.2-sol`, `agy/gemini-4-neon`, `claude/claude-sonnet-5-5`, `dsh/<provider>/<model>`, `grok/grok-4.7`), with optional `{ effort, readonly, timeout, cwd, instructions, description, schema, role }`. Compose with plain JS `await`, `if`, `Promise.all`, and `session.touches(globs)`. Calling `await coderAgent.run(prompt, turnOpts?)` (optionally passing `{ cwd }` for worktree-isolated parallelism) returns a resumable `Session` (`{ text, data, resumable, cwd, baseHead, touchedFiles, touches(globs), diff, turnDiff, continue(nextPrompt, turnOpts?) }`).

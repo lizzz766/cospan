@@ -93,6 +93,19 @@ const CANDIDATE_SPECS = {
       '/usr/local/bin/grok',
     ],
   },
+  kimi: {
+    envVar: 'KIMI_BIN',
+    binName: 'kimi',
+    phase: 1,
+    winProgramSubpath: ['Kimi', 'bin', 'kimi'],
+    winFallbacks: (home) => [path.join(home, '.kimi-code', 'bin', 'kimi')],
+    posixFallbacks: (home) => [
+      path.join(home, '.kimi-code', 'bin', 'kimi'),
+      path.join(home, '.local', 'bin', 'kimi'),
+      '/opt/homebrew/bin/kimi',
+      '/usr/local/bin/kimi',
+    ],
+  },
 };
 
 function isExecutableFile(filePath, { allowNodeScript = true, platform = process.platform } = {}) {

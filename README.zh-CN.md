@@ -23,7 +23,9 @@ https://github.com/user-attachments/assets/43384bfd-ca36-4d6b-9074-84ca5257cc20
 
 ## 安装
 
-需要 **Node.js `>= 20.6`** 以及你想调用的命令行工具（`agy`、`claude`、`codex`、`dsh`、`grok` 装了哪几个就能连哪几个）。
+需要 **Node.js `>= 20.6`** 以及你想调用的命令行工具（`agy`、`claude`、`codex`、`dsh`、`grok`、`kimi` 装了哪几个就能连哪几个）。
+
+本地扩展支持 **Kimi Code CLI 2.11.x** 只读审阅。在可信的工作目录运行 `node bin/cospan.mjs send --to kimi --readonly --wait --prompt "审阅 README.md"`，也可以用 `ask --to kimi`。请写明文件路径。专用 Agent 只允许 Read，未提供操作系统隔离，可写任务与 `--restricted` 会被拒绝。默认沿用 Kimi 的模型设置，可用 `--model` 指定完整别名，不传 `--effort`。追问用 `continue --id <job-id>`。
 
 > [!TIP]
 > <img src="assets/icons/cospan-pixel.svg" width="16" height="16" alt=""> **推荐方式：直接让 AI 帮你安装**。把下面这段话发给你正在用的任意 Coding Agent，它会自动识别你的系统与客户端完成安装并做体检：
@@ -102,7 +104,7 @@ omp plugin install cospan
 - **Grok Build (`grok`)**：`grok plugin update cospan`
 - **Oh My Pi（`omp`）**：运行 `omp plugin upgrade cospan`，重启 omp 后执行 `node ~/.omp/plugins/node_modules/cospan/bin/cospan.mjs doctor --check`。使用本地链接时，直接更新源码即可。
 
-Claude Code 和 Codex 会按版本号缓存插件，更新完要重启客户端才能生效。随时可以跑 `node <cospan路径>/bin/cospan.mjs doctor --check`（不消耗任何模型额度）检查五家 CLI（`agy`、`codex`、`claude`、`dsh`、`grok`）路径和参数是否正常；Windows 写法和缓存强制刷新细节见 [docs/INSTALL_FOR_AGENTS.md](docs/INSTALL_FOR_AGENTS.md)。
+Claude Code 和 Codex 会按版本号缓存插件，更新完要重启客户端才能生效。运行 `node <cospan路径>/bin/cospan.mjs doctor --check` 可以检查已安装 CLI 的路径和参数，不消耗模型额度。Windows 写法和缓存强制刷新细节见 [docs/INSTALL_FOR_AGENTS.md](docs/INSTALL_FOR_AGENTS.md)。
 
 </details>
 

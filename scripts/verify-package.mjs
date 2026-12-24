@@ -96,6 +96,8 @@ function pack() {
     'src/mcp/cospan-mcp.mjs',
     'src/hosts/adapters/omp/index.mjs',
     'skills/flow/SKILL.md',
+    'skills/kimi/SKILL.md',
+    'src/runtime/drivers/kimi-readonly.md',
     'dsh/client.js',
   ];
   for (const file of required) assert.ok(paths.includes(file), file);
@@ -138,6 +140,7 @@ function verifyInstall() {
     assert.ok(fs.existsSync(path.join(agy, 'plugin.json')));
     assert.ok(fs.existsSync(path.join(agy, 'assets/icon.svg')));
     assert.match(cli('ask', '--to', 'agy', '--prompt', 'npm-smoke'), /AGY_ASK_OK .*prompt_len=9/);
+    assert.match(cli('ask', '--to', 'kimi', '--prompt', 'npm-smoke'), /kimi_model=inherit/);
   } finally {
     if (!windows) run('chmod', ['-R', 'u+w', root]);
   }

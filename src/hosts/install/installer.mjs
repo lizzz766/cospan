@@ -125,7 +125,8 @@ export function installForAgyHost({
     version: PACKAGE_VERSION,
     description:
       'Unified orchestration across coding agents — connect Antigravity (agy), OpenAI Codex, ' +
-      'Claude Code, DeepSeek Harness (dsh), and Grok Build (grok) via async delegation and ' +
+      'Claude Code, DeepSeek Harness (dsh), Grok Build (grok), and Kimi Code (kimi) via ' +
+      'async delegation and ' +
       'programmable cross-harness workflows (cospan-flow).',
     ...(hasIconSvg ? { logo: 'assets/icon.svg' } : {}),
     author: 'Keli Wen',
@@ -215,10 +216,10 @@ function writeCodexBundleAtRoot({
     description:
       'Persona-free cross-harness delegation & programmable workflows for Codex ' +
       '($cospan:agy, $cospan:codex, $cospan:claude, $cospan:dsh, $cospan:grok, ' +
-      '$cospan:flow + cospan MCP).',
+      '$cospan:kimi, $cospan:flow + cospan MCP).',
     keywords: (
       'cospan cospan-flow workflows orchestration multi-agent coding-agent subagents code-review ' +
-      'mcp agent-skills agy antigravity codex claude-code deepseek-harness dsh grok ' +
+      'mcp agent-skills agy antigravity codex claude-code deepseek-harness dsh grok kimi ' +
       'multi-harness delegation'
     ).split(' '),
     skills: './skills/',
@@ -227,7 +228,7 @@ function writeCodexBundleAtRoot({
       displayName: 'Cospan',
       shortDescription:
         'Delegate tasks or run programmable cross-harness workflows across ' +
-        'Antigravity, Codex, Claude Code, DeepSeek Harness, and Grok Build.',
+        'Antigravity, Codex, Claude Code, DeepSeek Harness, Grok Build, and Kimi Code.',
       developerName: 'Keli Wen',
       category: 'Developer Tools',
       capabilities: ['Skills', 'MCP'],

@@ -155,6 +155,7 @@ test('sync-bundles redirects generated files and leaves the host untouched', (t)
       CLAUDE_BIN: FAKE_FILES.claude,
       DSH_BIN: FAKE_FILES.dsh,
       GROK_BIN: FAKE_FILES.grok,
+      KIMI_BIN: FAKE_FILES.kimi,
       COSPAN_SYNC_ROOT: syncRoot,
     });
     const run = spawnSync(process.execPath, [script, argvPkg], {

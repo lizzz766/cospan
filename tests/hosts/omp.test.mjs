@@ -147,8 +147,14 @@ test('a receipt attaches once; Skills collect text and Hub resumes the same work
 test('MCP tool receipts mirror the requested workspace and never copy a read tool body', () =>
   withTempWorkspace(async ({ repo, home }) => {
     const ui = harness(home);
-    for (const target of ['codex', 'claude', 'dsh', 'grok']) {
-      const input = { cwd: repo, to: target, prompt: 'Inspect README', raw: true };
+    for (const target of ['codex', 'claude', 'dsh', 'grok', 'kimi']) {
+      const input = {
+        cwd: repo,
+        to: target,
+        prompt: 'Inspect README',
+        raw: true,
+        readonly: target === 'kimi',
+      };
       const result = await callTool(COSPAN_BIN, 'cospan_send', input, {
         env: {
           ...fakeBins,

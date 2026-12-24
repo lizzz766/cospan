@@ -23,7 +23,9 @@ https://github.com/user-attachments/assets/f51a33fc-486c-479c-95d5-3cf35a1aeab1
 
 ## Install
 
-Requires **Node.js `>= 20.6`** plus whichever coding agent CLIs you want to connect (`agy`, `claude`, `codex`, `dsh`, `grok`).
+Requires **Node.js `>= 20.6`** plus whichever coding agent CLIs you want to connect (`agy`, `claude`, `codex`, `dsh`, `grok`, `kimi`).
+
+**Kimi Code CLI 2.11.x** is a read-only target in this checkout. In a trusted workspace, use `node bin/cospan.mjs send --to kimi --readonly --wait --prompt "Review README.md"` or `ask --to kimi`. Provide file paths. The agent allows Read without OS isolation. Writable and restricted turns are rejected. Omit effort and model to inherit Kimi settings, or pass a complete model alias. Use `continue --id <job-id>` for an exact follow-up.
 
 > [!TIP]
 > <img src="assets/icons/cospan-pixel.svg" width="16" height="16" alt=""> **Recommended — For agents:** Paste this into any coding agent to let it detect your environment, install Cospan, and verify CLI contracts automatically:

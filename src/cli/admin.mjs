@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { checkAllInstalledContracts } from '../runtime/drivers/contract-check.mjs';
+import {
+  checkAllInstalledContracts,
+  checkLaunchAccess,
+} from '../runtime/drivers/contract-check.mjs';
 import { getDriver, listActiveTargetIds } from '../runtime/drivers/index.mjs';
 import { runInstall } from '../hosts/install/installer.mjs';
 import { excerpt } from '../runtime/observation.mjs';
@@ -35,6 +38,11 @@ function pingTarget(targetId, binary, config) {
   const resolvedCfg = driver.resolveConfig({ kind: 'ask', config });
   const workspace = repoRoot();
   const permissions = resolveEffectivePermissions(config, targetId);
+  try {
+    checkLaunchAccess(driver, binary, { kind: 'ask', readonly: true, permissions });
+  } catch (error) {
+    return { ok: false, error: error.message, latency_ms: 0 };
+  }
   const inv = driver.buildInvocation({
     kind: 'ask',
     prompt: 'Reply with the exact word OK and nothing else.',

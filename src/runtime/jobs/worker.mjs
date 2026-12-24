@@ -9,6 +9,7 @@ import {
   wrapPrompt,
 } from './envelope.mjs';
 import { getDriver } from '../drivers/index.mjs';
+import { checkLaunchAccess } from '../drivers/contract-check.mjs';
 import { formatCliFailure } from './diagnostics.mjs';
 import { runStreaming } from './stream-worker.mjs';
 import { buildSpawnCommand, resolveTargetBinary } from '../targets/registry.mjs';
@@ -87,6 +88,12 @@ export function launchDetachedJob(opts) {
   const { config } = loadEffectiveConfig({ workspaceRoot: root, explicitConfigPath });
   const effectivePermissions = permissions || resolveEffectivePermissions(config, driver.id);
   const resolvedCfg = resolveJobModelAndEffort({ driver, model, effort, config, prior });
+  checkLaunchAccess(driver, binary, {
+    kind: 'send',
+    readonly,
+    permissions: effectivePermissions,
+    conversationId,
+  });
   const id = makeJobId(driver.id);
   const paths = buildJobArtifactPaths(path.join(workspaceStateDir(root), 'jobs'), id);
 

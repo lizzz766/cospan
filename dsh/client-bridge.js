@@ -235,8 +235,7 @@
             type: 'button',
             className: 'cospan-dsh-header-btn cospan-mono',
             onClick,
-            title:
-              'Cospan · Cross-harness delegation & workflows (agy, codex, claude, dsh, grok, flow)',
+            title: 'Cospan · Delegation & workflows (agy, codex, claude, dsh, grok, kimi, flow)',
           },
           h(CospanEmblem, { size: 15 }),
           h('span', null, 'cospan')
@@ -384,7 +383,7 @@
                   order: 26,
                   title: () => 'cospan',
                   description: () =>
-                    'Cross-harness delegation & workflows · agy, codex, claude, dsh, grok & flow',
+                    'Delegation & workflows · agy, codex, claude, dsh, grok, kimi & flow',
                   icon: CospanEmblem,
                 },
               ],

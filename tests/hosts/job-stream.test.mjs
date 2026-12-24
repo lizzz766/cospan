@@ -206,18 +206,22 @@ test('running worker and flow watches never spawn synchronous process inspectors
     }
   }));
 
-test('five drivers stream paired JSON-safe events without raw diagnostics', () =>
-  withTempWorkspace(async ({ repo, home }) => {
-    for (const [target, bin] of Object.entries(FAKE_FILES)) {
-      const launch = runCospanInHome(['send', '--to', target, '--prompt', 'Inspect', '--json'], {
-        cwd: repo,
-        home,
-        env: {
-          [`${target.toUpperCase()}_BIN`]: bin,
-          FAKE_GROK_TOUCH_FILE: 'notes.txt',
-          FAKE_CLAUDE_FAIL: '1',
-        },
-      });
+for (const [target, bin] of Object.entries(FAKE_FILES)) {
+  test(`${target} streams paired JSON-safe events without raw diagnostics`, () =>
+    withTempWorkspace(async ({ repo, home }) => {
+      const flags = target === 'kimi' ? ['--readonly'] : [];
+      const launch = runCospanInHome(
+        ['send', '--to', target, ...flags, '--prompt', 'Inspect', '--json'],
+        {
+          cwd: repo,
+          home,
+          env: {
+            [`${target.toUpperCase()}_BIN`]: bin,
+            FAKE_GROK_TOUCH_FILE: 'notes.txt',
+            FAKE_CLAUDE_FAIL: '1',
+          },
+        }
+      );
       assert.equal(launch.code, 0, launch.stderr);
       const ref = lookupHostJob(JSON.parse(launch.stdout).job_id, repo);
       const events = await collect(ref);
@@ -230,8 +234,8 @@ test('five drivers stream paired JSON-safe events without raw diagnostics', () =
       assert.equal(end.status, target === 'claude' ? 'error' : 'done');
       if (target === 'claude') assert.match(end.report, /Simulated claude stream failure/);
       else assert.match(end.report, /Inspect/);
-    }
-  }));
+    }));
+}
 
 test('host dispatch and follow-up retain the native session, caller identity and permissions', () =>
   withTempWorkspace(async ({ repo, home }) => {

@@ -3,6 +3,7 @@ import { claudeDriver } from './claude.mjs';
 import { codexDriver } from './codex.mjs';
 import { dshDriver } from './dsh.mjs';
 import { grokDriver } from './grok.mjs';
+import { kimiDriver } from './kimi.mjs';
 
 export const DRIVERS = {
   agy: agyDriver,
@@ -10,11 +11,12 @@ export const DRIVERS = {
   claude: claudeDriver,
   dsh: dshDriver,
   grok: grokDriver,
+  kimi: kimiDriver,
 };
 
 export function getDriver(targetId) {
   if (!targetId) {
-    throw new Error('missing target harness: pass `--to <agy|codex|claude|dsh|grok>`');
+    throw new Error('missing target harness: pass `--to <agy|codex|claude|dsh|grok|kimi>`');
   }
   const id = String(targetId).toLowerCase();
   if (DRIVERS[id]) return DRIVERS[id];

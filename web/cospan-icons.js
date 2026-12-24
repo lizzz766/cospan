@@ -152,6 +152,11 @@
       '<rect x="3" y="12" width="7" height="1"/><rect x="3" y="13" width="8" height="1"/>' +
       '<rect x="4" y="14" width="3" height="1"/><rect x="9" y="14" width="3" height="1"/>' +
       '</g></svg>',
+    kimi:
+      '<svg width="16" height="16" viewBox="0 0 20 20" shape-rendering="crispEdges" ' +
+      'aria-hidden="true"><path fill="currentColor" ' +
+      'd="M3 2h3v7h2V7h2V5h2V3h4v3h-2v2h-2v2h-1v1h2v2h2v2h2v3h-4v-2h-2v-2H9v-2H6v6H3z"/>' +
+      '<path fill="#4086ff" d="M16 1h3v3h-3z"/></svg>',
     grok:
       '<svg width="16" height="16" viewBox="0 0 20 20" shape-rendering="crispEdges" ' +
       'aria-hidden="true">' +

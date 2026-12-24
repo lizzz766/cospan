@@ -242,7 +242,43 @@ function renderAgyLaunchAndWaitSections(targetId, cmd, doc, useInlineWait) {
   );
 }
 
+// Kimi prompt mode approves tool use automatically. Do not advertise ordinary writable recipes.
+function renderKimiSkill(cmd, mcp) {
+  const name = mcp ? 'kimi' : 'cospan-kimi';
+  const timeout = mcp
+    ? `default \`"${DEFAULT_SEND_TIMEOUT}"\`, max \`"${MAX_BACKGROUND_TIMEOUT}"\` per turn; ` +
+      'use `cospan_continue` for longer runs'
+    : `defaults to \`${DEFAULT_SEND_TIMEOUT}\` (max \`${MAX_BACKGROUND_TIMEOUT}\` per turn)`;
+  const host = mcp
+    ? 'Prefer `cospan_send` with absolute `cwd`, `to: "kimi"`, `readonly: true` and `prompt`. ' +
+      'Pass the returned job ID to `cospan_wait`. For a follow-up use `cospan_continue` ' +
+      'with the same workspace, `id` and a delta prompt, then wait for the new job. ' +
+      'Use `cospan_ask` for short questions. Use the CLI only if MCP is unavailable.\n\n'
+    : 'Use `--wait` on Windows. Send only the new question ' +
+      'when continuing a completed review.\n\n';
+  return (
+    `---\nname: ${name}\ndescription: Delegate read-only review to Kimi Code CLI.\n---\n\n` +
+    '# Kimi Code review\n\n' +
+    'Use Kimi Code CLI 2.11.x in a trusted workspace. Provide the relevant file paths. ' +
+    'Only Read is allowed by the bundled agent. This does not provide OS isolation. ' +
+    'Do not request writes, shell commands, delegation or restricted mode. ' +
+    'If a session cannot resume, report the error before starting any new session.\n\n' +
+    host +
+    'Omit model to inherit Kimi settings. Pass an explicit model alias verbatim. ' +
+    'Never guess or expand version numbers or append effort suffixes. Omit effort.\n\n' +
+    `Timeout: ${timeout}.\n\n` +
+    '```bash\n' +
+    `${cmd} send --to kimi --readonly --wait --prompt "<review task and paths>"\n` +
+    `${cmd} continue --id <job-id> --wait --prompt "<follow-up>"\n` +
+    `${cmd} ask --to kimi --prompt "<short question>"\n` +
+    '```\n\n' +
+    'Report findings with file and line references. Keep observations separate from guesses. ' +
+    'Report failed and incomplete jobs explicitly.\n'
+  );
+}
+
 export function renderAgyHostTargetSkill({ targetId, cospanBin, platform = process.platform }) {
+  if (targetId === 'kimi') return renderKimiSkill(cliCommandPrefix(cospanBin), false);
   const doc = TARGET_DOCS[targetId];
   const cmd = cliCommandPrefix(cospanBin);
   const useInlineWait = platform === 'win32';
@@ -344,7 +380,7 @@ export function renderAgySidecarManifest({ sidecarServerPath = SIDECAR_SERVER_PA
     display_name: 'Cospan',
     description:
       'Live workspace delegation board for Cospan tasks across Antigravity, Codex, ' +
-      'Claude Code, DeepSeek Harness, and Grok Build.',
+      'Claude Code, DeepSeek Harness, Grok Build, and Kimi Code.',
     has_web_ui: true,
     agent_permissions: {
       allows_user_interactions: false,
@@ -415,6 +451,7 @@ function renderCodexMcpDetails(targetId, doc) {
 }
 
 export function renderCodexHostTargetSkill({ targetId, cospanBin }) {
+  if (targetId === 'kimi') return renderKimiSkill(cliCommandPrefix(cospanBin), true);
   const doc = TARGET_DOCS[targetId];
   const cmd = cliCommandPrefix(cospanBin);
   const selfNote =

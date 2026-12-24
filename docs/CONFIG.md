@@ -10,7 +10,7 @@ Run `cospan config` (effective defaults, override provenance, redacted env keys,
 
 Cospan resolves each target CLI in this exact order:
 
-1. Explicit env override (`AGY_BIN`, `CODEX_BIN`, `CLAUDE_BIN`, `DSH_BIN`, `GROK_BIN`) — always wins, even if invalid.
+1. Explicit env override (`AGY_BIN`, `CODEX_BIN`, `CLAUDE_BIN`, `DSH_BIN`, `GROK_BIN`, `KIMI_BIN`) — always wins, even if invalid.
 2. Explicit pin in `~/.cospan/targets.json` (`"pinned": true` with an executable `binary` path).
 3. First executable match on `PATH`.
 4. Standard / desktop fallback locations.

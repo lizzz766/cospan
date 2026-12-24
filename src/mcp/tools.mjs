@@ -2,7 +2,7 @@ import { formatTextOutcome, runCliAsync, validateToolCwd } from './exec.mjs';
 import { FLOW_MCP_TOOL, runFlowMcpTool } from './flow-tool.mjs';
 
 // Standalone copy (installer.mjs copies src/mcp/ verbatim into Codex plugins); revisit if bundled.
-const TARGET_ENUM = ['agy', 'codex', 'claude', 'dsh', 'grok'];
+const TARGET_ENUM = ['agy', 'codex', 'claude', 'dsh', 'grok', 'kimi'];
 // Exact union of TARGET_EFFORTS values across all drivers (asserted in mcp-install.test.mjs).
 const EFFORT_ENUM = [
   'off',
@@ -35,7 +35,7 @@ const EFFORT_PARAM_DESC =
   'codex: none|minimal|low|medium|high|xhigh|max|ultra|persistent (persistent on astra); ' +
   'claude: low|medium|high|xhigh|max; ' +
   'dsh: off|low|high|max; ' +
-  'grok: none|minimal|low|medium|high|xhigh|max. ' +
+  'grok: none|minimal|low|medium|high|xhigh|max; kimi: inherit only (omit effort). ' +
   'Pass only values supported by the chosen target.';
 
 export const TOOLS = [
@@ -43,7 +43,8 @@ export const TOOLS = [
     name: 'cospan_send',
     description:
       'Launch an asynchronous background delegation job to an external headless harness ' +
-      '(`agy`, `codex`, `claude`, `dsh`, or `grok`). Returns immediately with `job_id`; ' +
+      '(`agy`, `codex`, `claude`, `dsh`, `grok`, or `kimi`). Kimi requires readonly: true and ' +
+      'does not support restricted mode. Returns immediately with `job_id`; ' +
       'call `cospan_wait` next to collect its output.',
     inputSchema: {
       type: 'object',
@@ -128,7 +129,8 @@ export const TOOLS = [
     name: 'cospan_continue',
     description:
       'Continue a previous job in its native target conversation/thread (`--conversation` in ' +
-      'agy, `exec resume` in codex, `--resume` in claude/grok, `--session-id` in dsh). Pass ' +
+      'agy, `exec resume` in codex, `--resume` in claude/grok, `--session-id` in dsh, ' +
+      '`-S` in kimi). Pass ' +
       'either `id` or `last: true`. Returns a new linked `job_id`; collect it with `cospan_wait`.',
     inputSchema: {
       type: 'object',
@@ -197,7 +199,7 @@ export const TOOLS = [
     name: 'cospan_ask',
     description:
       'Run a fast, synchronous, read-only foreground Q&A check against ' +
-      '`agy`, `codex`, `claude`, `dsh`, or `grok`.',
+      '`agy`, `codex`, `claude`, `dsh`, `grok`, or `kimi`. Kimi does not support restricted mode.',
     inputSchema: {
       type: 'object',
       properties: {

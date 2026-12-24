@@ -1,6 +1,18 @@
 import { spawnSync } from 'node:child_process';
 import { excerpt } from '../observation.mjs';
-import { buildSpawnCommand } from '../targets/registry.mjs';
+import { buildSpawnCommand, probeTargetVersion } from '../targets/registry.mjs';
+
+// Older Kimi binaries share the command name but not the prompt or agent-file contract.
+export function checkLaunchAccess(driver, binary, options) {
+  driver.validateAccess?.(options);
+  if (driver.id !== 'kimi') return;
+  const version = probeTargetVersion(binary);
+  if (!/^2\.11\.\d+$/.test(version || '')) {
+    throw new Error(
+      `Kimi Code CLI 2.11.x required; check KIMI_BIN (${binary}, ${version || 'version unknown'}).`
+    );
+  }
+}
 
 /**
  * Zero-token offline CLI flag contracts verified against `--help` output.
@@ -80,6 +92,20 @@ export const CLI_CONTRACT_SPECS = {
         '--permission-mode',
         '--approval-policy',
         '--add-dir',
+      ],
+    },
+  ],
+  kimi: [
+    {
+      args: ['--help'],
+      requiredFlags: [
+        '--prompt',
+        '--stdin',
+        '--output-format',
+        'stream-json',
+        '--model',
+        '--session',
+        '--agent-file',
       ],
     },
   ],

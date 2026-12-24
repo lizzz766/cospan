@@ -191,7 +191,7 @@ function formatHelpEffortLines() {
     'Supported --effort values per target:',
     ...Object.entries(TARGET_EFFORTS).map(([id, { values, qualifier }]) => {
       const note = qualifier ? ` (${qualifier.replaceAll('`', '')})` : '';
-      return `  ${id}: ${values.join('|')}${note}`;
+      return `  ${id}: ${values.join('|') || 'inherit only'}${note}`;
     }),
   ];
 }
@@ -202,10 +202,11 @@ export function printHelp() {
       'headless session primitive',
     '',
     'Usage:',
-    '  cospan send --to <agy|codex|claude|dsh|grok> [--readonly] [--restricted|--unrestricted]',
+    '  cospan send --to <agy|codex|claude|dsh|grok|kimi> [--readonly] ' +
+      '[--restricted|--unrestricted]',
     '    [--wait] [--raw] [--model <id>] [--effort <lvl>] [--timeout <dur>]',
     '    [--config <path>] (--prompt <t> | --prompt-file <p> | --stdin)',
-    '  cospan ask  --to <agy|codex|claude|dsh|grok> [--restricted|--unrestricted]',
+    '  cospan ask  --to <agy|codex|claude|dsh|grok|kimi> [--restricted|--unrestricted]',
     '    [--model <id>] [--effort <lvl>] [--timeout <dur>] [--config <path>]',
     '    (--prompt <t> | --prompt-file <p> | --stdin)',
     '  cospan continue (--id <job-id> | --last [--to <target>]) [--wait]',
@@ -231,6 +232,7 @@ export function printHelp() {
     '  cospan doctor [--check] [--ping] [--offline] [--json]',
     '  cospan install [--host all|agy|codex] [--force] [--no-codex-cli] [--json]',
     '',
+    'Kimi Code CLI 2.11.0: ask or send --readonly only. No --restricted or effort override.',
     ...formatHelpEffortLines(),
     '',
     'Timeouts:',

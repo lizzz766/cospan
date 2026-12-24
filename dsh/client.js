@@ -236,8 +236,7 @@
             type: 'button',
             className: 'cospan-dsh-header-btn cospan-mono',
             onClick,
-            title:
-              'Cospan · Cross-harness delegation & workflows (agy, codex, claude, dsh, grok, flow)',
+            title: 'Cospan · Delegation & workflows (agy, codex, claude, dsh, grok, kimi, flow)',
           },
           h(CospanEmblem, { size: 15 }),
           h('span', null, 'cospan')
@@ -3893,6 +3892,11 @@ ol.cospan-md-list {
             '<rect x="3" y="12" width="7" height="1"/><rect x="3" y="13" width="8" height="1"/>' +
             '<rect x="4" y="14" width="3" height="1"/><rect x="9" y="14" width="3" height="1"/>' +
             '</g></svg>',
+          kimi:
+            '<svg width="16" height="16" viewBox="0 0 20 20" shape-rendering="crispEdges" ' +
+            'aria-hidden="true"><path fill="currentColor" ' +
+            'd="M3 2h3v7h2V7h2V5h2V3h4v3h-2v2h-2v2h-1v1h2v2h2v2h2v3h-4v-2h-2v-2H9v-2H6v6H3z"/>' +
+            '<path fill="#4086ff" d="M16 1h3v3h-3z"/></svg>',
           grok:
             '<svg width="16" height="16" viewBox="0 0 20 20" shape-rendering="crispEdges" ' +
             'aria-hidden="true">' +
@@ -4339,7 +4343,7 @@ ol.cospan-md-list {
 
             emptyWorkspaceTitle: '暂无委派任务',
             emptyWorkspaceSub:
-              '通过 cospan 向 agy / codex / claude / dsh / grok 派发任务或运行 flow 工作流时，会实时显示在这里。',
+              '通过 cospan 向 agy / codex / claude / dsh / grok / kimi 派发任务或运行 flow 工作流时，会实时显示在这里。',
             waitingSessionTitle: '等待打开会话',
             showAllRepos: '查看全部仓库',
             kindLabels: { all: '全部', flow: '流程', job: '任务' },
@@ -4427,7 +4431,7 @@ ol.cospan-md-list {
 
             emptyWorkspaceTitle: 'No delegated tasks yet',
             emptyWorkspaceSub:
-              'Tasks dispatched via cospan to agy, codex, claude, dsh, grok, or ' +
+              'Tasks dispatched via cospan to agy, codex, claude, dsh, grok, kimi, or ' +
               'flow workflows appear here.',
             waitingSessionTitle: 'Waiting for active session',
             showAllRepos: 'Show all repos',
@@ -6879,7 +6883,7 @@ ol.cospan-md-list {
               if (this.capGridSig !== nextCapGridSig) {
                 this.capGridSig = nextCapGridSig;
                 this.capGrid.textContent = '';
-                const caps = ['agy', 'codex', 'claude', 'dsh', 'grok', 'flow'];
+                const caps = ['agy', 'codex', 'claude', 'dsh', 'grok', 'kimi', 'flow'];
                 for (const id of caps) {
                   const cmd = `/cospan-${id}`;
                   const copyKey = `cap:${id}`;
@@ -7883,7 +7887,7 @@ ol.cospan-md-list {
                   order: 26,
                   title: () => 'cospan',
                   description: () =>
-                    'Cross-harness delegation & workflows · agy, codex, claude, dsh, grok & flow',
+                    'Delegation & workflows · agy, codex, claude, dsh, grok, kimi & flow',
                   icon: CospanEmblem,
                 },
               ],

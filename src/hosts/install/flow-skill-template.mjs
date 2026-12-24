@@ -134,6 +134,8 @@ function renderPrimitivesBody() {
     `\`cospan continue --id <job-id>\`.\n\n` +
     `## Four Orthogonal Primitives ` +
     `(\`import { agent, synthesize, orchestrate, refine } from 'cospan/flow'\`)\n\n` +
+    `Use \`agent('kimi', { readonly: true })\` for Kimi Code review. Omit effort. ` +
+    `Kimi does not support writable or restricted turns.\n\n` +
     `Mapped directly to Anthropic's effective agent workflow patterns:\n\n` +
     `1. **\`agent('<harness>/<model-id>', options)\` (Chaining / Routing / Parallelism)**: ` +
     `Stateless preset using globally unique \`<harness>/<exact-model-id>\` (e.g. ` +
@@ -188,7 +190,7 @@ export function renderAgyFlowSkill({
   const useInlineWait = platform === 'win32';
   const desc =
     'Programmable cross-harness workflows (`cospan-flow`). ' +
-    'Orchestrate `agy`, `codex`, `claude`, `dsh`, and `grok` with `agent`, `synthesize`, ' +
+    'Orchestrate `agy`, `codex`, `claude`, `dsh`, `grok`, and `kimi` with `agent`, `synthesize`, ' +
     '`orchestrate`, and `refine` primitives out-of-process without bloating host context.';
   const launchSection = useInlineWait
     ? `## Launch & Collect (Windows Single-Command, Zero Polling)\n\n` +

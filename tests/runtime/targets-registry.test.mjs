@@ -142,6 +142,23 @@ test('Windows skips empty quoted directories and shell shims before a usable .cm
   }
 });
 
+test('Kimi discovers the standalone CLI with an older GUI PATH and honors explicit pins', (t) => {
+  const home = tempDir(t);
+  const standalone = writeFile(path.join(home, '.kimi-code', 'bin', 'kimi.exe'));
+  const legacy = writeFile(path.join(home, '.local', 'bin', 'kimi.exe'));
+  const env = { USERPROFILE: home, Path: '' };
+  const find = () => resolveTarget('kimi', { env, platform: 'win32' });
+  withEnv({ COSPAN_HOME: home }, () => {
+    assert.deepEqual(find(), { binary: standalone, selection: 'fallback' });
+    env.Path = path.dirname(legacy);
+    assert.deepEqual(find(), { binary: legacy, selection: 'path' });
+    saveTargets({ kimi: { pinned: true, binary: standalone } });
+    assert.deepEqual(find(), { binary: standalone, selection: 'pinned' });
+    env.KIMI_BIN = legacy;
+    assert.deepEqual(find(), { binary: legacy, selection: 'env' });
+  });
+});
+
 test('Windows shim unwrapping accepts %~dp0 without a trailing percent', (t) => {
   const home = tempDir(t);
   const script = writeFile(path.join(home, 'cli.js'));
@@ -162,6 +179,7 @@ test('install remembers discoveries, preserves pins and drops removed unpinned b
     CODEX_BIN: FAKE_FILES.codex,
     CLAUDE_BIN: FAKE_FILES.claude,
     GROK_BIN: FAKE_FILES.grok,
+    KIMI_BIN: FAKE_FILES.kimi,
     DSH_BIN: FAKE_FILES.dsh,
   };
   withEnv(env, () => {

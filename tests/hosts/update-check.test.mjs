@@ -17,7 +17,6 @@ import {
 import { COSPAN_BIN, FAKE_FILES, MCP_SERVER, ROOT_DIR } from '../helpers/paths.mjs';
 import { rmTree } from '../helpers/windows.mjs';
 
-const FAKE_AGY = FAKE_FILES.agy;
 const NEWER_VERSION = '99.0.0';
 
 function makeTempEnv() {
@@ -158,11 +157,9 @@ test('doctor, send, and MCP surface update notices and stale legacy config overr
       ...process.env,
       COSPAN_HOME: home,
       COSPAN_UPDATE_URL: url,
-      AGY_BIN: FAKE_AGY,
-      CODEX_BIN: FAKE_FILES.codex,
-      CLAUDE_BIN: FAKE_FILES.claude,
-      DSH_BIN: FAKE_FILES.dsh,
-      GROK_BIN: FAKE_FILES.grok,
+      ...Object.fromEntries(
+        Object.entries(FAKE_FILES).map(([id, file]) => [id.toUpperCase() + '_BIN', file])
+      ),
     };
 
     const docRes = await runCospanAsync(['doctor', '--json'], { cwd: repo, env });

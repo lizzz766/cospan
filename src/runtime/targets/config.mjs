@@ -12,6 +12,7 @@ export const TARGET_MODEL_SHORTCUTS = {
   claude: ['sonnet', 'opus', 'haiku', 'fable'],
   dsh: ['flash', 'pro', 'v4.1-flash', 'v4-pro'],
   grok: ['build', 'fast'],
+  kimi: [],
 };
 
 export const TARGET_EFFORTS = {
@@ -32,6 +33,7 @@ export const TARGET_EFFORTS = {
   grok: {
     values: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
   },
+  kimi: { values: [] },
 };
 
 export const BUILTIN_CONFIG = {
@@ -69,8 +71,15 @@ export const BUILTIN_CONFIG = {
       askModel: 'inherit',
       askEffort: 'low',
     },
+    kimi: {
+      model: 'inherit',
+      effort: 'inherit',
+      askModel: 'inherit',
+      askEffort: 'inherit',
+    },
   },
   mappings: {
+    kimi: {},
     agy: {
       'gemini-4-neon': 'gemini-4-neon-medium',
       neon: 'gemini-4-neon-medium',
