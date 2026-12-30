@@ -6,7 +6,7 @@ import { buildSpawnCommand, probeTargetVersion } from '../targets/registry.mjs';
 export function checkLaunchAccess(driver, binary, options) {
   driver.validateAccess?.(options);
   if (driver.id !== 'kimi') return;
-  const version = probeTargetVersion(binary);
+  const version = probeTargetVersion(binary, driver.id);
   if (!/^2\.11\.\d+$/.test(version || '')) {
     throw new Error(
       `Kimi Code CLI 2.11.x required; check KIMI_BIN (${binary}, ${version || 'version unknown'}).`

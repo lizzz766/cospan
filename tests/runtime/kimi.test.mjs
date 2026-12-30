@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import childProcess from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+import { kimiDriver } from '../../src/runtime/drivers/kimi.mjs';
+import { checkLaunchAccess } from '../../src/runtime/drivers/contract-check.mjs';
+import { probeTargetVersion } from '../../src/runtime/targets/registry.mjs';
 import { agent } from '../../src/runtime/flow/index.mjs';
 import { scanFlowPlan } from '../../src/runtime/flow/board-graph.mjs';
 import {
@@ -35,6 +40,23 @@ function setup(t) {
   };
   return { cwd, log, run, ok };
 }
+
+test('only Kimi gets a longer version probe on cold starts', (t) => {
+  const timeouts = [];
+  t.mock.method(childProcess, 'spawnSync', (_cmd, _args, options) => {
+    timeouts.push(options.timeout);
+    return options.timeout < 4800 ? { status: null } : { status: 0, stdout: '2.11.0\n' };
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.equal(probeTargetVersion(FAKE_FILES.agy, 'agy'), null);
+    checkLaunchAccess(kimiDriver, FAKE_FILES.kimi, { kind: 'ask', readonly: true });
+    assert.deepEqual(timeouts, [3000, 15000]);
+  } finally {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  }
+});
 
 test('Kimi Flow preserves the provider prefix, read intent and board target', () => {
   const alias = 'kimi-code/example';

@@ -337,13 +337,14 @@ export function buildSpawnCommand(binary, args, platform = process.platform, env
   return { cmd: binary, args, windowsVerbatimArguments: false };
 }
 
-export function probeTargetVersion(binary) {
+export function probeTargetVersion(binary, targetId) {
   if (!binary) return null;
   try {
     const spawnCmd = buildSpawnCommand(binary, ['--version']);
     const r = spawnSync(spawnCmd.cmd, spawnCmd.args, {
       encoding: 'utf8',
-      timeout: 3000,
+      // Kimi Code can take several seconds to start cold on Windows.
+      timeout: targetId === 'kimi' ? 15000 : 3000,
       windowsHide: true,
       windowsVerbatimArguments: Boolean(spawnCmd.windowsVerbatimArguments),
     });
@@ -367,7 +368,7 @@ export function discoverAllTargets() {
       installed,
       selection,
       binary: installed ? binary : null,
-      version: installed ? probeTargetVersion(binary) : null,
+      version: installed ? probeTargetVersion(binary, id) : null,
     };
   }
   return result;
