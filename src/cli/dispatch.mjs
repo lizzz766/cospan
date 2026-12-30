@@ -65,7 +65,7 @@ export async function cmdSend(opts) {
   const record = launchDetachedJob({
     target: opts.to,
     prompt,
-    readonly: Boolean(opts.readonly),
+    readonly: opts.write ? false : opts.readonly,
     permissions,
     explicitConfigPath: opts.config,
     raw: Boolean(opts.raw),
@@ -482,6 +482,9 @@ export async function cmdRestart(opts) {
     die(`job ${prev.id} has no stored spec_file to restart`);
   }
   const spec = JSON.parse(fs.readFileSync(prev.spec_file, 'utf8'));
+  if (spec.target === 'kimi' && opts.readonly && !spec.readonly) {
+    die('Cannot change Kimi access on restart. Start a new read-only job instead.');
+  }
   const targetCwd = resolveExistingJobCwd(prev, jobRoot, spec.cwd);
   const timeout = validateSendTimeout(opts.timeout || spec.timeout);
   const record = launchDetachedJob({

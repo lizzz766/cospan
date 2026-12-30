@@ -43,7 +43,8 @@ export const TOOLS = [
     name: 'cospan_send',
     description:
       'Launch an asynchronous background delegation job to an external headless harness ' +
-      '(`agy`, `codex`, `claude`, `dsh`, `grok`, or `kimi`). Kimi requires readonly: true and ' +
+      '(`agy`, `codex`, `claude`, `dsh`, `grok`, or `kimi`). Kimi requires explicit readonly ' +
+      '(true for review, false for automatic edits and shell commands) and ' +
       'does not support restricted mode. Returns immediately with `job_id`; ' +
       'call `cospan_wait` next to collect its output.',
     inputSchema: {
@@ -56,7 +57,7 @@ export const TOOLS = [
           type: 'boolean',
           description:
             'Set true for read-only inspection/review/research; ' +
-            'false (default) allows workspace edits.',
+            'false allows workspace edits. Required for Kimi. Other targets default to false.',
         },
         restricted: {
           type: 'boolean',
@@ -130,7 +131,7 @@ export const TOOLS = [
     description:
       'Continue a previous job in its native target conversation/thread (`--conversation` in ' +
       'agy, `exec resume` in codex, `--resume` in claude/grok, `--session-id` in dsh, ' +
-      '`-S` in kimi). Pass ' +
+      '`-S` in kimi, retaining its original tools). Pass ' +
       'either `id` or `last: true`. Returns a new linked `job_id`; collect it with `cospan_wait`.',
     inputSchema: {
       type: 'object',
@@ -257,6 +258,7 @@ const TOOL_HANDLERS = {
   async cospan_send(cospanBin, args, cwd, env) {
     const cliArgs = ['send', '--to', String(args.to || ''), '--stdin', '--json'];
     if (args.readonly) cliArgs.push('--readonly');
+    if (args.to === 'kimi' && args.readonly === false) cliArgs.push('--write');
     if (args.raw) cliArgs.push('--raw');
     appendCommonExecFlags(cliArgs, args);
     const res = await runCliAsync(cospanBin, cliArgs, {

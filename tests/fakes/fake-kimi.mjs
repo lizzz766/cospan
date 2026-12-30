@@ -138,7 +138,7 @@ function validateFakeKimiArgs(st) {
     fail('cannot combine -S/--session with --agent-file');
   }
   if (st.sessionId === null && st.agentFile === null) {
-    fail('new sessions require --agent-file with tools: [Read] only');
+    fail('new sessions require --agent-file');
   }
   if (st.agentFile !== null) {
     let content;
@@ -147,8 +147,11 @@ function validateFakeKimiArgs(st) {
     } catch {
       fail(`cannot read --agent-file ${st.agentFile}`);
     }
-    if (!/^\s*tools:\s*\[\s*Read\s*\]\s*$/m.test(content)) {
-      fail('--agent-file must declare tools: [Read] only');
+    if (
+      !/^tools: \[Read(?:, Write, Edit, Bash)?\]$/m.test(content) ||
+      !/^subagents: \[\]$/m.test(content)
+    ) {
+      fail('--agent-file must use an approved tool list and disable subagents');
     }
   }
 }

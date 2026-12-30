@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/43384bfd-ca36-4d6b-9074-84ca5257cc20
 
 需要 **Node.js `>= 20.6`** 以及你想调用的命令行工具（`agy`、`claude`、`codex`、`dsh`、`grok`、`kimi` 装了哪几个就能连哪几个）。
 
-本地扩展支持 **Kimi Code CLI 2.11.x** 只读审阅。在可信的工作目录运行 `node bin/cospan.mjs send --to kimi --readonly --wait --prompt "审阅 README.md"`，也可以用 `ask --to kimi`。请写明文件路径。专用 Agent 只允许 Read，未提供操作系统隔离，可写任务与 `--restricted` 会被拒绝。默认沿用 Kimi 的模型设置，可用 `--model` 指定完整别名，不传 `--effort`。追问用 `continue --id <job-id>`。
+**Kimi Code CLI 2.11.x** 支持只读和显式写入。用 `ask --to kimi` 或 `send --to kimi --readonly` 只读指定文件。在可信工作区可用 `send --to kimi --write` 开放 Read、Write、Edit 和 Bash，编辑和命令会自动执行。MCP 须明确传 `readonly: true` 或 `readonly: false`。两种模式均禁用子代理，没有操作系统隔离，不支持 `--restricted` 和思考档位。默认继承模型，可用 `--model` 指定完整别名。`continue --id <job-id>` 沿用原权限，切换权限需要新建任务。
 
 > [!TIP]
 > <img src="assets/icons/cospan-pixel.svg" width="16" height="16" alt=""> **推荐方式：直接让 AI 帮你安装**。把下面这段话发给你正在用的任意 Coding Agent，它会自动识别你的系统与客户端完成安装并做体检：

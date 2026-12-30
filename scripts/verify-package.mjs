@@ -98,6 +98,7 @@ function pack() {
     'skills/flow/SKILL.md',
     'skills/kimi/SKILL.md',
     'src/runtime/drivers/kimi-readonly.md',
+    'src/runtime/drivers/kimi-edit.md',
     'dsh/client.js',
   ];
   for (const file of required) assert.ok(paths.includes(file), file);

@@ -14,6 +14,8 @@ export const KIMI_READONLY_AGENT_FILE = path.resolve(
   'kimi-readonly.md'
 );
 
+const KIMI_EDIT_AGENT_FILE = fileURLToPath(new URL('./kimi-edit.md', import.meta.url));
+
 const SESSION_ID_MAX_LENGTH = 256;
 const SESSION_BUSY_MESSAGE =
   'Kimi session is busy (native exit code 4); wait for the active run to finish or ' +
@@ -60,20 +62,29 @@ function normalizeSessionId(value) {
 
 export function validateKimiAccess({
   kind = 'send',
-  readonly = false,
+  readonly,
   permissions = 'unrestricted',
   conversationId = null,
+  prior,
 } = {}) {
-  const effectiveReadonly = kind === 'ask' || Boolean(readonly);
-  if (!effectiveReadonly) {
+  const effectiveReadonly = kind === 'ask' || readonly;
+  if (typeof effectiveReadonly !== 'boolean') {
     throw new Error(
-      'kimi tasks require --readonly; writable Kimi sessions are disabled in this driver.'
+      'kimi send requires --readonly for review or --write for automatic edits and shell commands.'
     );
   }
   if (permissions === 'restricted') {
-    throw new Error(
-      'kimi does not support --restricted permissions; use --readonly without --restricted.'
-    );
+    throw new Error('kimi does not support --restricted OS isolation.');
+  }
+  // Kimi restores the original agent with -S. It cannot accept a new profile on resume.
+  if (
+    conversationId &&
+    prior !== undefined &&
+    (prior?.target !== 'kimi' ||
+      prior.conversation_id !== conversationId ||
+      prior.readonly !== effectiveReadonly)
+  ) {
+    throw new Error('Cannot change Kimi session or access on resume. Start a new job instead.');
   }
   let resumeId = null;
   if (conversationId !== null && conversationId !== undefined) {
@@ -82,7 +93,7 @@ export function validateKimiAccess({
       throw new Error('invalid kimi conversation ID for resume; expected a non-empty session_id.');
     }
   }
-  return { kind, readonly: true, permissions, conversationId: resumeId };
+  return { kind, readonly: effectiveReadonly, permissions, conversationId: resumeId };
 }
 export const validateAccess = validateKimiAccess;
 
@@ -379,7 +390,7 @@ export const kimiDriver = {
     model = null,
     effort = null,
     workspace,
-    readonly = false,
+    readonly,
     permissions = 'unrestricted',
     conversationId = null,
   }) {
@@ -397,10 +408,9 @@ export const kimiDriver = {
     if (access.conversationId) {
       args.push('-S', access.conversationId);
     } else {
-      if (!fs.existsSync(KIMI_READONLY_AGENT_FILE)) {
-        throw new Error(`kimi read-only agent file is missing: ${KIMI_READONLY_AGENT_FILE}`);
-      }
-      args.push('--agent-file', KIMI_READONLY_AGENT_FILE);
+      const profile = access.readonly ? KIMI_READONLY_AGENT_FILE : KIMI_EDIT_AGENT_FILE;
+      if (!fs.existsSync(profile)) throw new Error(`kimi agent file is missing: ${profile}`);
+      args.push('--agent-file', profile);
     }
     return { args, stdinText: prompt, cwd: workspace };
   },

@@ -26,6 +26,7 @@ const VALUE_FLAGS = new Set([
 
 const BOOL_FLAGS = new Set([
   '--readonly',
+  '--write',
   '--foreground',
   '--restricted',
   '--unrestricted',
@@ -121,6 +122,9 @@ export function parseCliArgs(argv) {
   }
   if (opts.extraRounds !== undefined && (subcmd !== 'flow' || opts._[0] !== 'continue')) {
     die('--extra-rounds is only available on flow continue');
+  }
+  if (opts.write && (subcmd !== 'send' || opts.to?.toLowerCase() !== 'kimi' || opts.readonly)) {
+    die('--write requires send --to kimi and cannot be combined with --readonly');
   }
   return { subcmd, opts };
 }
@@ -232,7 +236,9 @@ export function printHelp() {
     '  cospan doctor [--check] [--ping] [--offline] [--json]',
     '  cospan install [--host all|agy|codex] [--force] [--no-codex-cli] [--json]',
     '',
-    'Kimi Code CLI 2.11.0: ask or send --readonly only. No --restricted or effort override.',
+    'Kimi CLI 2.11.x: ask is read-only. Choose send --readonly or send --write.',
+    '  --write enables Read, Write, Edit and Bash automatically without OS isolation.',
+    '  No --restricted or effort override. Continue retains the original tools.',
     ...formatHelpEffortLines(),
     '',
     'Timeouts:',

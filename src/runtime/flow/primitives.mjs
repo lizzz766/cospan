@@ -97,6 +97,7 @@ export function agent(spec, options = {}) {
       : undefined;
   const schema = options.schema !== undefined ? options.schema : null;
   validateSchemaDefinition(schema);
+  const readonly = driver.id === 'kimi' ? options.readonly !== false : Boolean(options.readonly);
   const preset = (prompt, callOpts = {}) => runAgentTurn(preset, prompt, callOpts);
   Object.defineProperties(preset, {
     isCospanAgent: { value: true, enumerable: true },
@@ -104,7 +105,7 @@ export function agent(spec, options = {}) {
     target: { value: driver.id, enumerable: true },
     model: { value: model, enumerable: true },
     effort: { value: options.effort, enumerable: true },
-    readonly: { value: Boolean(options.readonly), enumerable: true },
+    readonly: { value: readonly, enumerable: true },
     timeout: { value: validatedTimeout, enumerable: true },
     cwd: { value: options.cwd || null, enumerable: true },
     instructions: { value: options.instructions || '', enumerable: true },

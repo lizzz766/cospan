@@ -252,8 +252,8 @@ function resolveTurnCallOptions(ctx, preset, callOpts) {
         ? preset.schema
         : null;
   validateSchemaDefinition(schema);
-  const readonly =
-    callOpts.readonly !== undefined ? Boolean(callOpts.readonly) : Boolean(preset.readonly);
+  const access = callOpts.readonly !== undefined ? callOpts.readonly : preset.readonly;
+  const readonly = preset.target === 'kimi' ? access !== false : Boolean(access);
   const rawTimeout = callOpts.timeout !== undefined ? callOpts.timeout : preset.timeout;
   const timeout = parseValidSendTimeout(rawTimeout, DEFAULT_SEND_TIMEOUT);
   const stage = callOpts.stage || 'agent';
@@ -328,7 +328,7 @@ function buildTurnResultObject({
       return runAgentTurn(preset, nextPrompt, {
         ...nextOpts,
         cwd: nextOpts.cwd || resolved.cwd,
-        readonly: nextOpts.readonly !== undefined ? Boolean(nextOpts.readonly) : resolved.readonly,
+        readonly: nextOpts.readonly !== undefined ? nextOpts.readonly : resolved.readonly,
         priorTurn: result,
         stickyEnv,
         env: nextOpts.env || stickyEnv,

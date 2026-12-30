@@ -93,6 +93,7 @@ export function launchDetachedJob(opts) {
     readonly,
     permissions: effectivePermissions,
     conversationId,
+    prior,
   });
   const id = makeJobId(driver.id);
   const paths = buildJobArtifactPaths(path.join(workspaceStateDir(root), 'jobs'), id);

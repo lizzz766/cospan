@@ -81,7 +81,7 @@ function foreground(stdout, { stderr = '', exitCode = 0, signal = null } = {}) {
   return kimiDriver.parseForegroundOutput({ stdout, stderr, exitCode, signal });
 }
 
-test('kimi resolves inherit-only model/effort and enforces read-only non-restricted access', () => {
+test('kimi resolves model aliases, inherits effort and requires explicit access', () => {
   const send = (extra = {}) =>
     resolveKimiModelAndEffort({ kind: 'send', config: INHERIT_CONFIG, ...extra });
   const ask = (extra = {}) =>

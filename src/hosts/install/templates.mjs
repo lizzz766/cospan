@@ -242,7 +242,7 @@ function renderAgyLaunchAndWaitSections(targetId, cmd, doc, useInlineWait) {
   );
 }
 
-// Kimi prompt mode approves tool use automatically. Do not advertise ordinary writable recipes.
+// Kimi prompt mode cannot ask for approval. Require an explicit access choice.
 function renderKimiSkill(cmd, mcp) {
   const name = mcp ? 'kimi' : 'cospan-kimi';
   const timeout = mcp
@@ -250,18 +250,21 @@ function renderKimiSkill(cmd, mcp) {
       'use `cospan_continue` for longer runs'
     : `defaults to \`${DEFAULT_SEND_TIMEOUT}\` (max \`${MAX_BACKGROUND_TIMEOUT}\` per turn)`;
   const host = mcp
-    ? 'Prefer `cospan_send` with absolute `cwd`, `to: "kimi"`, `readonly: true` and `prompt`. ' +
+    ? 'Prefer `cospan_send` with absolute `cwd`, `to: "kimi"` and `prompt`. ' +
+      'Use `readonly: true` for review. Set `readonly: false` only for authorized changes. ' +
       'Pass the returned job ID to `cospan_wait`. For a follow-up use `cospan_continue` ' +
       'with the same workspace, `id` and a delta prompt, then wait for the new job. ' +
       'Use `cospan_ask` for short questions. Use the CLI only if MCP is unavailable.\n\n'
     : 'Use `--wait` on Windows. Send only the new question ' +
       'when continuing a completed review.\n\n';
   return (
-    `---\nname: ${name}\ndescription: Delegate read-only review to Kimi Code CLI.\n---\n\n` +
-    '# Kimi Code review\n\n' +
-    'Use Kimi Code CLI 2.11.x in a trusted workspace. Provide the relevant file paths. ' +
-    'Only Read is allowed by the bundled agent. This does not provide OS isolation. ' +
-    'Do not request writes, shell commands, delegation or restricted mode. ' +
+    `---\nname: ${name}\ndescription: Kimi Code review, edits and shell commands.\n---\n\n` +
+    '# Kimi Code tasks\n\n' +
+    'Use Kimi Code CLI 2.11.x only in a trusted workspace. Specify files and scope. ' +
+    'Use `ask` or `--readonly` for review (Read only). Use `send --write` only if authorized ' +
+    'to edit files or run commands. Read, Write, Edit and Bash run without interactive approval ' +
+    'or OS isolation. Subagents are disabled. Do not pass `--restricted`, `--auto` or `--yolo`. ' +
+    'Follow-ups keep the original tools. To change access, start a new job. ' +
     'If a session cannot resume, report the error before starting any new session.\n\n' +
     host +
     'Omit model to inherit Kimi settings. Pass an explicit model alias verbatim. ' +
@@ -269,6 +272,7 @@ function renderKimiSkill(cmd, mcp) {
     `Timeout: ${timeout}.\n\n` +
     '```bash\n' +
     `${cmd} send --to kimi --readonly --wait --prompt "<review task and paths>"\n` +
+    `${cmd} send --to kimi --write --wait --prompt "<authorized changes and tests>"\n` +
     `${cmd} continue --id <job-id> --wait --prompt "<follow-up>"\n` +
     `${cmd} ask --to kimi --prompt "<short question>"\n` +
     '```\n\n' +

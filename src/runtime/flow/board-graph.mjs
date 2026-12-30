@@ -190,7 +190,7 @@ function presetFromSpec(spec, opts) {
     model,
     role: opts.role ?? null,
     effort: opts.effort ?? null,
-    readonly: Boolean(opts.readonly),
+    readonly: target === 'kimi' ? opts.readonly !== false : opts.readonly === true,
   };
 }
 
@@ -204,7 +204,7 @@ function parseAgentCall(tokens, openIdx) {
   return presetFromSpec(pickString(tokens, args[0]), {
     role: pickString(tokens, opts.get('role')),
     effort: pickString(tokens, opts.get('effort')),
-    readonly: readonly === true,
+    readonly,
   });
 }
 

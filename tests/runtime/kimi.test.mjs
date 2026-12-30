@@ -5,10 +5,15 @@ import os from 'node:os';
 import path from 'node:path';
 import childProcess from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
-import { kimiDriver } from '../../src/runtime/drivers/kimi.mjs';
+import {
+  kimiDriver,
+  KIMI_READONLY_AGENT_FILE as AGENT_FILE,
+} from '../../src/runtime/drivers/kimi.mjs';
 import { checkLaunchAccess } from '../../src/runtime/drivers/contract-check.mjs';
 import { probeTargetVersion } from '../../src/runtime/targets/registry.mjs';
 import { agent } from '../../src/runtime/flow/index.mjs';
+import { callTool } from '../../src/mcp/tools.mjs';
+import { COSPAN_BIN } from '../helpers/paths.mjs';
 import { scanFlowPlan } from '../../src/runtime/flow/board-graph.mjs';
 import {
   buildChildEnv,
@@ -38,7 +43,7 @@ function setup(t) {
     assert.equal(result.code, 0, result.stderr + result.stdout);
     return result.stdout;
   };
-  return { cwd, log, run, ok };
+  return { cwd, log, run, ok, env };
 }
 
 test('only Kimi gets a longer version probe on cold starts', (t) => {
@@ -59,6 +64,9 @@ test('only Kimi gets a longer version probe on cold starts', (t) => {
 });
 
 test('Kimi Flow preserves the provider prefix, read intent and board target', () => {
+  assert.equal(agent('kimi').readonly, true);
+  assert.equal(agent('kimi', { readonly: false }).readonly, false);
+  assert.equal(agent('kimi', { readonly: null }).readonly, true);
   const alias = 'kimi-code/example';
   const preset = agent('kimi/' + alias, { readonly: true });
   const [[step]] = scanFlowPlan(`
@@ -73,13 +81,21 @@ test('Kimi Flow preserves the provider prefix, read intent and board target', ()
 
 test('Kimi refuses unsupported access, effort and legacy binaries before dispatch', (t) => {
   const { cwd, log, run } = setup(t);
-  for (const flags of [[], ['--raw'], ['--unrestricted'], ['--readonly', '--restricted']]) {
+  for (const flags of [
+    [],
+    ['--raw'],
+    ['--unrestricted'],
+    ['--readonly', '--write'],
+    ['--write', '--restricted'],
+    ['--readonly', '--restricted'],
+  ]) {
     const res = run(['send', '--to', 'kimi', '--json', '--prompt', 'Review', ...flags]);
     assert.notEqual(res.code, 0);
     assert.match(res.stderr, /--readonly|--restricted/);
     assert.doesNotMatch(res.stdout, /job_id/);
   }
   const ask = ['ask', '--to', 'kimi', '--prompt', 'Review'];
+  assert.match(run([...ask, '--write']).stderr, /--write/);
   assert.match(run([...ask, '--restricted']).stderr, /--restricted/);
   assert.match(run([...ask, '--effort', 'high']).stderr, /--effort/);
   const legacy = path.join(cwd, 'legacy.mjs');
@@ -123,6 +139,70 @@ test('Kimi CLI uses UTF-8 stdin, inherits the model, observes and resumes the ex
   const mismatch = run(follow, { FAKE_KIMI_HINT_SESSION_ID: 'unexpected' });
   assert.equal(mismatch.code, 3);
   assert.match(mismatch.stdout + mismatch.stderr, /does not match/);
+});
+
+test('kimi explicit edits include Bash, keep ask read-only and resume without flags', (t) => {
+  const { cwd: dir } = setup(t);
+  const BASE_ARGS = ['-p', '--stdin', '--output-format', 'stream-json'];
+  const options = { prompt: '更新说明', workspace: dir, readonly: false };
+  const edit = kimiDriver.buildInvocation(options);
+  const file = path.join(path.dirname(AGENT_FILE), 'kimi-edit.md');
+  assert.deepEqual(edit.args, [...BASE_ARGS, '--agent-file', file]);
+  const profile = fs.readFileSync(file, 'utf8');
+  assert.match(profile, /^tools: \[Read, Write, Edit, Bash\]$/m);
+  assert.match(profile, /^subagents: \[\]$/m);
+  assert.deepEqual(kimiDriver.buildInvocation({ ...options, kind: 'ask' }).args, [
+    ...BASE_ARGS,
+    '--agent-file',
+    AGENT_FILE,
+  ]);
+  assert.deepEqual(kimiDriver.buildInvocation({ ...options, conversationId: 'edit-1' }).args, [
+    ...BASE_ARGS,
+    '-S',
+    'edit-1',
+  ]);
+  for (const readonly of [undefined, null, 0, 'false']) {
+    assert.throws(() => kimiDriver.buildInvocation({ ...options, readonly }), /--readonly/);
+  }
+  assert.throws(
+    () => kimiDriver.buildInvocation({ ...options, permissions: 'restricted' }),
+    /--restricted/
+  );
+});
+
+test('Kimi edit jobs need explicit consent and keep the same tools on follow-up', async (t) => {
+  const { cwd, log, run, ok, env } = setup(t);
+  const send = (options) =>
+    callTool(
+      COSPAN_BIN,
+      'cospan_send',
+      {
+        cwd,
+        to: 'kimi',
+        prompt: '修改说明',
+        ...options,
+      },
+      { env }
+    );
+  for (const options of [{}, { restricted: false }, { readonly: null }, { readonly: 0 }]) {
+    assert.equal((await send(options)).isError, true);
+  }
+  assert.equal(fs.existsSync(log), false);
+  const launched = await send({ readonly: false, raw: true });
+  assert.equal(launched.isError, false, launched.content[0].text);
+  const job = JSON.parse(launched.content[0].text);
+  assert.equal(job.readonly, false);
+  const id = job.job_id;
+  const result = ok(['wait', id, '--timeout', '60s']);
+  assert.match(result, /kimi-edit\.md/);
+  const follow = ['continue', '--id', id, '--wait', '--prompt', '再修改一处'];
+  assert.match(run([...follow, '--readonly']).stderr, /cannot change/i);
+  assert.match(run(['restart', id, '--readonly']).stderr, /cannot change/i);
+  assert.match(ok(follow), /resumed=true/);
+  const [first, second] = fs.readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(path.basename(first.agent_file), 'kimi-edit.md');
+  assert.equal(second.agent_file, null);
+  assert.equal(second.session_id, /kimi_model=\S+ session=(\S+)/.exec(result)[1]);
 });
 
 test('Kimi cancellation and timeouts are not successful replies', (t) => {

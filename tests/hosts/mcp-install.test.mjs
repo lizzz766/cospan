@@ -167,6 +167,7 @@ function assertAgyReferences(agyPluginDir, platform = process.platform) {
     assertSkillEffortQualifier(content, id);
     if (id === 'kimi') {
       assert.match(content, /send --to kimi --readonly/);
+      assert.match(content, /send --to kimi --write/);
       assert.doesNotMatch(content, /--effort </);
       continue;
     }
@@ -334,7 +335,8 @@ test('host installer mounts all detected targets and adheres to host schemas', a
     assert.match(codexPlugin.description, /\$cospan:kimi/);
     const kimiSkill = fs.readFileSync(path.join(codexPkgRoot, 'skills/kimi/SKILL.md'), 'utf8');
     assert.match(kimiSkill, /readonly: true/);
-    assert.doesNotMatch(kimiSkill, /readonly: false|k3\.2-flash/);
+    assert.match(kimiSkill, /readonly: false/);
+    assert.doesNotMatch(kimiSkill, /k3\.2-flash/);
     assertRenderedCodexSkills(codexPkgRoot);
 
     const mcpJson = JSON.parse(fs.readFileSync(path.join(codexPkgRoot, '.mcp.json'), 'utf8'));

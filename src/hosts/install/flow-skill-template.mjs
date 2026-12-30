@@ -135,7 +135,8 @@ function renderPrimitivesBody() {
     `## Four Orthogonal Primitives ` +
     `(\`import { agent, synthesize, orchestrate, refine } from 'cospan/flow'\`)\n\n` +
     `Use \`agent('kimi', { readonly: true })\` for Kimi Code review. Omit effort. ` +
-    `Kimi does not support writable or restricted turns.\n\n` +
+    `Kimi defaults to read-only. Explicit \`readonly: false\` enables automatic file edits and ` +
+    `shell commands without OS isolation. Restricted turns are unsupported.\n\n` +
     `Mapped directly to Anthropic's effective agent workflow patterns:\n\n` +
     `1. **\`agent('<harness>/<model-id>', options)\` (Chaining / Routing / Parallelism)**: ` +
     `Stateless preset using globally unique \`<harness>/<exact-model-id>\` (e.g. ` +

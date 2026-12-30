@@ -17,7 +17,7 @@ Use `cospan flow continue <flow-id> [--prompt "<decision>"] [--extra-rounds <n>]
 
 ## Four Orthogonal Primitives (`import { agent, synthesize, orchestrate, refine } from 'cospan/flow'`)
 
-Use `agent('kimi', { readonly: true })` for Kimi Code review. Omit effort. Kimi does not support writable or restricted turns.
+Use `agent('kimi', { readonly: true })` for Kimi Code review. Omit effort. Kimi defaults to read-only. Explicit `readonly: false` enables automatic file edits and shell commands without OS isolation. Restricted turns are unsupported.
 
 Mapped directly to Anthropic's effective agent workflow patterns:
 
